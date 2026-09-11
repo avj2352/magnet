@@ -12,7 +12,7 @@ macOS: pip install pyobjc-framework-Cocoa pyobjc-framework-Quartz keyboard
 import sys
 import platform
 import subprocess
-from keyboard import add_hotkey, wait
+from pynput import keyboard
 # ..mac os libs
 from AppKit import NSWorkspace, NSScreen
 import Quartz.CoreGraphics as CG
@@ -116,17 +116,17 @@ def main():
     print("  Cmd+h  - Minimize window")
     print("\nPress Ctrl+C to exit\n")
 
-    # Register hotkeys
-    add_hotkey('cmd+left', snap_left)
-    add_hotkey('cmd+right', snap_right)
-    add_hotkey('cmd+up', maximize)
     print("Listening for hotkeys...")
 
-    # ⚡️ infinite loop...
-    try:
-        wait()  # Block forever
-    except KeyboardInterrupt:
-        print("\nExiting...")
+    with keyboard.GlobalHotKeys({
+        '<cmd>+<left>': snap_left,
+        '<cmd>+<right>': snap_right,
+        '<cmd>+<up>': maximize,
+    }) as listener:
+        try:
+            listener.join()
+        except KeyboardInterrupt:
+            print("\nExiting...")
 
 if __name__ == "__main__":
     main()
